@@ -83,7 +83,7 @@ function updateHUD(){creditEl.textContent=Math.floor(credits).toLocaleString('de
 function message(t){toast.textContent=t;toast.style.opacity=1;setTimeout(()=>toast.style.opacity=0,1700)}
 for(let i=1;i<count;i++){const a=(i+1)*2.4;tractors.push(makeTractor(Math.cos(a)*7,Math.sin(a)*7))}
 for(let i=0;i<hangars;i++)addBarn(i);
-buy.addEventListener('click',()=>{if(count>=3+hangars*5){message('Kein Platz mehr! Baue eine Scheune.');return}if(credits<100){message('Nicht genug Credits!');return}credits-=100;count++;const a=count*2.4;ships.push(makeShip(Math.cos(a)*9,Math.sin(a)*9));saveGame();updateHUD();message('Neuer Traktor für deinen Hof!')});
+buy.addEventListener('click',()=>{if(count>=3+hangars*5){message('Kein Platz mehr! Baue eine Scheune.');return}if(credits<100){message('Nicht genug Credits!');return}credits-=100;count++;const a=count*2.4;tractors.push(makeTractor(Math.cos(a)*7,Math.sin(a)*7));saveGame();updateHUD();message('Neuer Traktor für deinen Hof!')});
 buildHangar.addEventListener('click',()=>{if(credits<500){message('Du brauchst 500 Münzen für eine Scheune.');return}credits-=500;hangars++;addBarn(hangars-1);saveGame();updateHUD();message('Scheune gebaut! +5 Traktorplätze.');});
 updateHUD();
 setInterval(()=>{credits+=count*5;saveGame();updateHUD()},1000);
