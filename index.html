@@ -6,28 +6,22 @@
 <meta name="theme-color" content="#050817">
 <title>GALAXY EMPIRE</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020611;color:#eaf6ff;font-family:Arial,sans-serif;touch-action:none}
-body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 35%,#02061155 100%),linear-gradient(180deg,#02061188,transparent 28%,transparent 68%,#020611aa)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020611;color:#eaf4ff;font-family:Arial,sans-serif;touch-action:none}
 #scene{position:fixed;inset:0}canvas{display:block}
-.hud{position:fixed;inset:0;z-index:2;pointer-events:none;padding:clamp(10px,2.2vw,24px);display:flex;flex-direction:column;justify-content:space-between}
+.hud{position:fixed;inset:0;z-index:2;pointer-events:none;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.brand{font-size:clamp(20px,4.2vw,34px);font-weight:900;letter-spacing:clamp(2px,.55vw,5px);color:#f3fbff;text-shadow:0 0 10px #28caff,0 0 28px #087cb9}
-.brand small{display:block;font-size:clamp(8px,1.25vw,11px);letter-spacing:clamp(2px,.45vw,4px);color:#82b8d7;margin-top:7px;font-weight:700}
-.brand:after{content:"";display:block;width:74%;height:2px;margin-top:11px;background:linear-gradient(90deg,#35d9ff,transparent);box-shadow:0 0 10px #35d9ff}
-.panel{background:linear-gradient(145deg,#102d48eF,#071321ed);border:1px solid #48cfff99;border-radius:13px;padding:10px 16px;min-width:clamp(140px,19vw,190px);box-shadow:0 8px 30px #0009,inset 0 0 18px #1387bd22,0 0 16px #00aaff22;font-size:10px;font-weight:800;letter-spacing:2px;color:#8ebbd3;position:relative;z-index:5;backdrop-filter:blur(10px)}
-.panel:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:#39d8ff;box-shadow:0 0 10px #39d8ff}
-.panel b{display:inline-block;color:#e7fbff;font-size:clamp(25px,4.8vw,36px);line-height:1.15;letter-spacing:0;margin:3px 0;text-shadow:0 0 14px #00bfff}
-.statline{margin-top:7px;color:#89abc2;font-size:10px;letter-spacing:1px}
-.statline strong{color:#65ddff;font-size:14px;letter-spacing:0}
-.bottom{display:flex;justify-content:center;align-items:end;gap:10px;flex-wrap:wrap;background:linear-gradient(180deg,#07172acc,#06101bee);border:1px solid #2b9ec766;border-radius:17px;padding:10px;width:max-content;max-width:100%;margin:0 auto;box-shadow:0 10px 35px #0009,inset 0 1px #a5eaff22;backdrop-filter:blur(12px)}
-button{pointer-events:auto;min-width:clamp(150px,22vw,220px);border:1px solid #46d9ff;background:linear-gradient(135deg,#117ba6,#12416c 60%,#102b4c);color:#f1fcff;padding:14px 18px;border-radius:11px;font-weight:900;letter-spacing:1px;font-size:clamp(10px,1.5vw,13px);box-shadow:inset 0 1px #b4f2ff55,0 5px 18px #00101f,0 0 17px #00aaff33;transition:transform .15s,filter .15s}
-#buildHangar{background:linear-gradient(135deg,#9a6829,#68431f 60%,#382b20);border-color:#f5bd62;box-shadow:inset 0 1px #ffe4a655,0 5px 18px #00101f,0 0 17px #e6a54433}
-button:active{transform:scale(.96);filter:brightness(1.3)}
-button:disabled{filter:grayscale(.8);box-shadow:none}
-.hint{text-align:center;color:#83a9c2;font-size:10px;letter-spacing:.7px;margin-top:9px;text-shadow:0 2px 6px #000}
-#toast{position:fixed;z-index:10;left:50%;top:24%;transform:translateX(-50%);background:linear-gradient(135deg,#103958f5,#07182bf5);border:1px solid #43d5ff;padding:13px 20px;border-radius:12px;box-shadow:0 8px 30px #000b,0 0 20px #00aaff55;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;font-size:13px;font-weight:bold;color:#eafaff;max-width:85vw}
-@media(max-height:430px){.hud{padding:9px 14px}.panel{padding:7px 12px}.panel b{font-size:25px}.statline{margin-top:4px}.bottom{padding:7px;gap:7px}button{padding:10px 13px}.hint{margin-top:5px}}
+.brand{font-size:clamp(19px,3.8vw,30px);font-weight:800;letter-spacing:2px;color:#e8f4ff;text-shadow:0 2px 12px #000}
+.brand small{display:block;font-size:9px;letter-spacing:3px;color:#8daec6;margin-top:5px}
+.panel{background:#071526df;border:1px solid #47738f;border-radius:8px;padding:10px 14px;min-width:145px;box-shadow:0 5px 18px #0008;font-size:10px;font-weight:700;letter-spacing:1.5px;color:#9bb8ce;backdrop-filter:blur(8px)}
+.panel b{display:inline-block;color:#d9f6ff;font-size:clamp(24px,4vw,32px);line-height:1.2;margin-top:3px}
+.statline{margin-top:5px;color:#9bb8ce}.statline strong{color:#65d9f5;font-size:14px}
+.bottom{display:flex;justify-content:center;align-items:end;gap:9px;flex-wrap:wrap}
+button{pointer-events:auto;min-width:150px;border:1px solid #4388a8;background:#102d45ee;color:#eafaff;padding:12px 17px;border-radius:7px;font-weight:700;letter-spacing:.5px;font-size:12px;box-shadow:0 4px 14px #0009}
+#buildHangar{background:#26394b;border-color:#7893a8}
+button:active{transform:scale(.97);filter:brightness(1.2)}button:disabled{opacity:.45}
+.hint{text-align:center;color:#a0b7c9;font-size:10px;margin-top:7px;text-shadow:0 1px 5px #000}
+#toast{position:fixed;z-index:10;left:50%;top:24%;transform:translateX(-50%);background:#0b2238;border:1px solid #4c9cbd;padding:12px 18px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;font-size:13px;font-weight:bold;color:#eafaff;max-width:85vw}
+@media(max-height:430px){.hud{padding:9px 13px}.panel{padding:7px 11px}.panel b{font-size:24px}.statline{margin-top:3px}.bottom{gap:7px}button{padding:9px 13px}.hint{margin-top:4px}}
 </style>
 </head>
 <body>
@@ -48,7 +42,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const host=document.querySelector('#scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x030713);scene.fog=new THREE.FogExp2(0x030713,.012);
 const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,1000);
-let radius=25,theta=.65,phi=1.15,drag=false,lastX=0,lastY=0,pinch=0;
+let radius=34,theta=.65,phi=1.15,drag=false,lastX=0,lastY=0,pinch=0;
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
 scene.add(new THREE.AmbientLight(0x8dbbff,1.15));
 const key=new THREE.DirectionalLight(0x8bdcff,2.4);key.position.set(12,18,10);scene.add(key);
@@ -60,6 +54,13 @@ scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xb8dcff,size
 const station=new THREE.Group();scene.add(station);
 function metal( color, roughness=.55, metalness=.75){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
 const hull=metal(0x526b83),dark=metal(0x172b40),gold=metal(0xc08c42),blue=new THREE.MeshStandardMaterial({color:0x28cfff,emissive:0x087ca8,emissiveIntensity:2});
+const deckMat=metal(0x26394b,.8,.65),deckEdge=metal(0x101e2d,.65,.8);
+const deck=new THREE.Group();scene.add(deck);
+const lowerDeck=new THREE.Mesh(new THREE.CylinderGeometry(23,23,1.25,96),deckEdge);lowerDeck.position.y=-1.55;deck.add(lowerDeck);
+const upperDeck=new THREE.Mesh(new THREE.CylinderGeometry(22.5,22.5,.55,96),deckMat);upperDeck.position.y=-.65;deck.add(upperDeck);
+const deckRim=new THREE.Mesh(new THREE.TorusGeometry(22.4,.16,10,120),blue);deckRim.rotation.x=Math.PI/2;deckRim.position.y=-.35;deck.add(deckRim);
+for(let i=0;i<32;i++){const a=i*Math.PI/16;const lamp=new THREE.Mesh(new THREE.BoxGeometry(.22,.08,.65),blue);lamp.position.set(Math.cos(a)*21.9,-.34,Math.sin(a)*21.9);lamp.rotation.y=-a;deck.add(lamp)}
+
 function cylinder(parent,rt,rb,h,mat,x,y,z,segments=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),mat);m.position.set(x,y,z);parent.add(m);return m}
 cylinder(station,3.8,4.6,1.5,hull,0,0,0,12);
 cylinder(station,2.1,2.6,1.1,dark,0,1.15,0,12);
@@ -84,7 +85,22 @@ let count=Number.isFinite(saved.count)?Math.max(1,Math.floor(saved.count)):1;
 let hangars=Number.isFinite(saved.hangars)?Math.max(0,Math.floor(saved.hangars)):0;
 const buy=document.querySelector('#buy'),buildHangar=document.querySelector('#buildHangar'),fleet=document.querySelector('#fleet'),creditEl=document.querySelector('#credits'),rateEl=document.querySelector('#rate'),toast=document.querySelector('#toast');
 const hangarGroup=new THREE.Group();scene.add(hangarGroup);
-function addHangar(i){const g=new THREE.Group();const x=11+(i%3)*7,z=-5-Math.floor(i/3)*8;const shell=metal(0x304b67),roof=metal(0x718da7),door=new THREE.MeshStandardMaterial({color:0x123b59,emissive:0x0876a8,emissiveIntensity:1.3});const base=new THREE.Mesh(new THREE.BoxGeometry(7,.35,5),dark);base.position.y=.15;g.add(base);const left=new THREE.Mesh(new THREE.BoxGeometry(.45,3.2,5),shell);left.position.set(-3.25,1.8,0);g.add(left);const right=left.clone();right.position.x=3.25;g.add(right);const back=new THREE.Mesh(new THREE.BoxGeometry(7,3.2,.4),shell);back.position.set(0,1.8,-2.3);g.add(back);const top=new THREE.Mesh(new THREE.BoxGeometry(7.5,.5,5.5),roof);top.position.y=3.45;g.add(top);const gate=new THREE.Mesh(new THREE.BoxGeometry(5.9,2.7,.12),door);gate.position.set(0,1.65,2.48);g.add(gate);const strip=new THREE.Mesh(new THREE.BoxGeometry(5.8,.08,.15),blue);strip.position.set(0,3.1,2.55);g.add(strip);g.position.set(x,0,z);hangarGroup.add(g)}
+function addHangar(i){
+ const g=new THREE.Group();const x=9.5+(i%2)*7.2,z=-4-Math.floor(i/2)*7.2;
+ const shell=metal(0x536779,.72,.72),roof=metal(0x8293a1,.58,.7),darkTrim=metal(0x1b2c3b),door=new THREE.MeshStandardMaterial({color:0x173b50,emissive:0x07516e,emissiveIntensity:.8});
+ const pad=new THREE.Mesh(new THREE.BoxGeometry(7.8,.28,6.8),darkTrim);pad.position.y=.12;g.add(pad);
+ const floor=new THREE.Mesh(new THREE.BoxGeometry(7.1,.12,6.1),deckMat);floor.position.y=.31;g.add(floor);
+ for(const px of [-3.15,3.15]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.42,3.1,.48),shell);pillar.position.set(px,1.95,-2.55);g.add(pillar);const side=new THREE.Mesh(new THREE.BoxGeometry(.42,2.8,5.5),shell);side.position.set(px,1.8,.1);g.add(side)}
+ const back=new THREE.Mesh(new THREE.BoxGeometry(6.7,3.1,.42),shell);back.position.set(0,1.9,-2.55);g.add(back);
+ const roofPlate=new THREE.Mesh(new THREE.BoxGeometry(7.5,.42,6.5),roof);roofPlate.position.set(0,3.45,-.05);g.add(roofPlate);
+ const roofRibMat=metal(0x34495a);for(let z0=-2.5;z0<=2.5;z0+=1.25){const rib=new THREE.Mesh(new THREE.BoxGeometry(7.2,.12,.16),roofRibMat);rib.position.set(0,3.72,z0);g.add(rib)}
+ const gate=new THREE.Mesh(new THREE.BoxGeometry(5.7,2.55,.14),door);gate.position.set(0,1.7,2.62);g.add(gate);
+ for(const px of [-2.85,2.85]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,2.8,.2),darkTrim);rail.position.set(px,1.7,2.7);g.add(rail)}
+ const sign=new THREE.Mesh(new THREE.BoxGeometry(2.4,.28,.18),blue);sign.position.set(0,3.02,2.72);g.add(sign);
+ const guide=new THREE.Mesh(new THREE.BoxGeometry(5.8,.07,.35),blue);guide.position.set(0,.42,2.9);g.add(guide);
+ g.position.set(x,-.78,z);hangarGroup.add(g);
+ const length=Math.hypot(x,z)-6;const connector=new THREE.Mesh(new THREE.BoxGeometry(2.2,.18,Math.max(1,length)),darkTrim);connector.position.set(x*.5,-.31,z*.5);connector.rotation.y=Math.atan2(-x,-z);deck.add(connector);
+}
 function saveGame(){try{localStorage.setItem(saveKey,JSON.stringify({credits,count,hangars}))}catch(e){}}
 function updateHUD(){creditEl.textContent=Math.floor(credits).toLocaleString('de-DE');fleet.textContent=count+' / '+(3+hangars*5);rateEl.textContent=count*5;buy.textContent='＋ RAUMSCHIFF · 100 CR';buildHangar.textContent='＋ HANGAR · 500 CR';buy.disabled=count>=3+hangars*5;buy.style.opacity=buy.disabled?'.5':'1'}
 function message(t){toast.textContent=t;toast.style.opacity=1;setTimeout(()=>toast.style.opacity=0,1700)}
