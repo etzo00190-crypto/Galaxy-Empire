@@ -14,7 +14,7 @@
 .brand small{display:block;font-size:10px;letter-spacing:4px;color:#8ab7d7;margin-top:5px}
 .panel{background:linear-gradient(145deg,#092b49f5,#061326f5);border:2px solid #39caff;border-radius:14px;padding:12px 18px;min-width:150px;box-shadow:0 0 28px #00aaff88;font-size:13px;font-weight:800;position:relative;z-index:5}
 .panel b{display:inline-block;color:#72e6ff;font-size:clamp(25px,5vw,34px);line-height:1.2;margin-top:3px;text-shadow:0 0 14px #00bfff}.statline{margin-top:7px;color:#c1ddf2}.statline strong{color:#72e6ff;font-size:16px}
-.bottom{display:flex;justify-content:center;align-items:end;gap:10px;flex-wrap:wrap}
+.bottom{display:flex;justify-content:center;align-items:end;gap:8px;flex-wrap:wrap}
 button{pointer-events:auto;border:1px solid #39caff;background:linear-gradient(135deg,#0b4770,#10223f);color:#eafaff;padding:13px 20px;border-radius:10px;font-weight:bold;letter-spacing:1px;font-size:13px;box-shadow:0 0 18px #00aaff44}
 button:active{transform:scale(.97);background:#12618a}
 .hint{text-align:center;color:#a8c6df;font-size:11px;margin-top:8px;text-shadow:0 1px 5px #000}
@@ -29,7 +29,7 @@ button:active{transform:scale(.97);background:#12618a}
   <div class="panel">CREDITS<br><b id="credits">500</b><div class="statline">＋<strong id="rate">5</strong> / SEK.</div><div class="statline">FLOTTE: <strong id="fleet">1</strong> SCHIFF</div></div>
  </div>
  <div>
-  <div class="bottom"><button id="buy">＋ RAUMSCHIFF KAUFEN · 100 CR</button></div>
+  <div class="bottom"><button id="buy">＋ RAUMSCHIFF · 100 CR</button><button id="buildHangar">＋ HANGAR · 500 CR</button></div>
   <div class="hint">Ziehen: Kamera drehen · Zwei Finger: zoomen</div>
  </div>
 </div>
@@ -71,13 +71,13 @@ renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){co
 const saveKey='galaxyEmpireSaveV1';
 let saved={};try{saved=JSON.parse(localStorage.getItem(saveKey)||'{}')}catch(e){}
 let credits=Number.isFinite(saved.credits)?saved.credits:500;
-let count=Number.isFinite(saved.count)?Math.max(1,Math.floor(saved.count)):1;
-const buy=document.querySelector('#buy'),fleet=document.querySelector('#fleet'),creditEl=document.querySelector('#credits'),rateEl=document.querySelector('#rate'),toast=document.querySelector('#toast');
-function saveGame(){try{localStorage.setItem(saveKey,JSON.stringify({credits,count}))}catch(e){}}
-function updateHUD(){creditEl.textContent=Math.floor(credits).toLocaleString('de-DE');fleet.textContent=count;rateEl.textContent=count*5;buy.textContent='＋ RAUMSCHIFF KAUFEN · 100 CR'}
+let count=Number.isFinite(saved.count)?Math.max(1,Math.floor(saved.count)):1;\nlet hangars=Number.isFinite(saved.hangars)?Math.max(0,Math.floor(saved.hangars)):0;
+const buy=document.querySelector('#buy'),buildHangar=document.querySelector('#buildHangar'),fleet=document.querySelector('#fleet'),creditEl=document.querySelector('#credits'),rateEl=document.querySelector('#rate'),toast=document.querySelector('#toast');\nconst hangarGroup=new THREE.Group();scene.add(hangarGroup);\nfunction addHangar(i){const g=new THREE.Group();const x=11+(i%3)*7,z=-5-Math.floor(i/3)*8;const shell=metal(0x304b67),roof=metal(0x718da7),door=new THREE.MeshStandardMaterial({color:0x123b59,emissive:0x0876a8,emissiveIntensity:1.3});const base=new THREE.Mesh(new THREE.BoxGeometry(7,.35,5),dark);base.position.y=.15;g.add(base);const left=new THREE.Mesh(new THREE.BoxGeometry(.45,3.2,5),shell);left.position.set(-3.25,1.8,0);g.add(left);const right=left.clone();right.position.x=3.25;g.add(right);const back=new THREE.Mesh(new THREE.BoxGeometry(7,3.2,.4),shell);back.position.set(0,1.8,-2.3);g.add(back);const top=new THREE.Mesh(new THREE.BoxGeometry(7.5,.5,5.5),roof);top.position.y=3.45;g.add(top);const gate=new THREE.Mesh(new THREE.BoxGeometry(5.9,2.7,.12),door);gate.position.set(0,1.65,2.48);g.add(gate);const strip=new THREE.Mesh(new THREE.BoxGeometry(5.8,.08,.15),blue);strip.position.set(0,3.1,2.55);g.add(strip);g.position.set(x,0,z);hangarGroup.add(g)}
+function saveGame(){try{localStorage.setItem(saveKey,JSON.stringify({credits,count,hangars}))}catch(e){}}
+function updateHUD(){creditEl.textContent=Math.floor(credits).toLocaleString('de-DE');fleet.textContent=count+' / '+(3+hangars*5);rateEl.textContent=count*5;buy.textContent='＋ RAUMSCHIFF · 100 CR';buildHangar.textContent='＋ HANGAR · 500 CR';buy.disabled=count>=3+hangars*5;buy.style.opacity=buy.disabled?'.5':'1'}
 function message(t){toast.textContent=t;toast.style.opacity=1;setTimeout(()=>toast.style.opacity=0,1700)}
-for(let i=1;i<count;i++){const a=(i+1)*2.4;ships.push(makeShip(Math.cos(a)*9,Math.sin(a)*9))}
-buy.addEventListener('click',()=>{if(credits<100){message('Nicht genug Credits!');return}credits-=100;count++;const a=count*2.4;ships.push(makeShip(Math.cos(a)*9,Math.sin(a)*9));saveGame();updateHUD();message('Neues Raumschiff der Flotte hinzugefügt!')});
+for(let i=1;i<count;i++){const a=(i+1)*2.4;ships.push(makeShip(Math.cos(a)*9,Math.sin(a)*9))}\nfor(let i=0;i<hangars;i++)addHangar(i);
+buy.addEventListener('click',()=>{if(count>=3+hangars*5){message('Kein freier Hangarplatz! Baue einen Hangar.');return}if(credits<100){message('Nicht genug Credits!');return}credits-=100;count++;const a=count*2.4;ships.push(makeShip(Math.cos(a)*9,Math.sin(a)*9));saveGame();updateHUD();message('Neues Raumschiff der Flotte hinzugefügt!')});\nbuildHangar.addEventListener('click',()=>{if(credits<500){message('Du brauchst 500 Credits für einen Hangar.');return}credits-=500;hangars++;addHangar(hangars-1);saveGame();updateHUD();message('Hangar gebaut! +5 Schiffsplätze.');});
 updateHUD();
 setInterval(()=>{credits+=count*5;saveGame();updateHUD()},1000);
 function animate(t){requestAnimationFrame(animate);station.rotation.y+=.0007;ships.forEach((s,i)=>{s.rotation.y+=.002;s.position.y=1.3+Math.sin(t*.001+i)*.12});renderer.render(scene,camera)}
