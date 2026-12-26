@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#050817">
-<title>GALAXY EMPIRE</title>
+<title>FARM EMPIRE</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020611;color:#eaf4ff;font-family:Arial,sans-serif;touch-action:none}
 #scene{position:fixed;inset:0}canvas{display:block}
@@ -28,48 +28,40 @@ button:active{transform:scale(.97);filter:brightness(1.2)}button:disabled{opacit
 <div id="scene"></div>
 <div class="hud">
  <div class="top">
-  <div class="brand">GALAXY EMPIRE<small>BUILD • EXPAND • CONQUER</small></div>
-  <div class="panel">CREDITS<br><b id="credits">500</b><div class="statline">＋<strong id="rate">5</strong> / SEK.</div><div class="statline">FLOTTE: <strong id="fleet">1</strong> SCHIFF</div></div>
+  <div class="brand">FARM EMPIRE<small>ANBAUEN • ERNTEN • WACHSEN</small></div>
+  <div class="panel">MÜNZEN<br><b id="credits">500</b><div class="statline">＋<strong id="rate">5</strong> / SEK.</div><div class="statline">TRAKTOREN: <strong id="fleet">1</strong></div></div>
  </div>
  <div>
-  <div class="bottom"><button id="buy">＋ RAUMSCHIFF · 100 CR</button><button id="buildHangar">＋ HANGAR · 500 CR</button></div>
-  <div class="hint">Ziehen: Kamera drehen · Zwei Finger: zoomen</div>
+  <div class="bottom"><button id="buy">＋ TRAKTOR · 100 M</button><button id="buildHangar">＋ SCHEUNE · 500 M</button></div>
+  <div class="hint">Ziehen: Hof ansehen · Zwei Finger: zoomen</div>
  </div>
 </div>
 <div id="toast"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const host=document.querySelector('#scene');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x030713);scene.fog=new THREE.FogExp2(0x030713,.012);
-const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,1000);
-let radius=34,theta=.65,phi=1.15,drag=false,lastX=0,lastY=0,pinch=0;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc8e6);scene.fog=new THREE.Fog(0x9bc8e6,.012);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,1000);
+let radius=43,theta=.72,phi=.95,drag=false,lastX=0,lastY=0,pinch=0;
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
-scene.add(new THREE.AmbientLight(0x8dbbff,1.15));
-const key=new THREE.DirectionalLight(0x8bdcff,2.4);key.position.set(12,18,10);scene.add(key);
-const glow=new THREE.PointLight(0x168cff,70,55);glow.position.set(0,3,0);scene.add(glow);
-const starGeo=new THREE.BufferGeometry(),starPos=[];
-for(let i=0;i<1800;i++){const r=100*Math.random(),a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1);starPos.push(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a))}
-starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));
-scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xb8dcff,size:.23,sizeAttenuation:true})));
-const station=new THREE.Group();scene.add(station);
-function metal( color, roughness=.55, metalness=.75){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
-const hull=metal(0x526b83),dark=metal(0x172b40),gold=metal(0xc08c42),blue=new THREE.MeshStandardMaterial({color:0x28cfff,emissive:0x087ca8,emissiveIntensity:2});
-const deckMat=metal(0x26394b,.8,.65),deckEdge=metal(0x101e2d,.65,.8);
-const deck=new THREE.Group();scene.add(deck);
-const lowerDeck=new THREE.Mesh(new THREE.CylinderGeometry(23,23,1.25,96),deckEdge);lowerDeck.position.y=-1.55;deck.add(lowerDeck);
-const upperDeck=new THREE.Mesh(new THREE.CylinderGeometry(22.5,22.5,.55,96),deckMat);upperDeck.position.y=-.65;deck.add(upperDeck);
-const deckRim=new THREE.Mesh(new THREE.TorusGeometry(22.4,.16,10,120),blue);deckRim.rotation.x=Math.PI/2;deckRim.position.y=-.35;deck.add(deckRim);
-for(let i=0;i<32;i++){const a=i*Math.PI/16;const lamp=new THREE.Mesh(new THREE.BoxGeometry(.22,.08,.65),blue);lamp.position.set(Math.cos(a)*21.9,-.34,Math.sin(a)*21.9);lamp.rotation.y=-a;deck.add(lamp)}
-
-function cylinder(parent,rt,rb,h,mat,x,y,z,segments=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),mat);m.position.set(x,y,z);parent.add(m);return m}
-cylinder(station,3.8,4.6,1.5,hull,0,0,0,12);
-cylinder(station,2.1,2.6,1.1,dark,0,1.15,0,12);
-cylinder(station,1.05,1.5,1.5,gold,0,2.2,0,10);
-cylinder(station,.35,.55,1.8,blue,0,3.7,0,10);
-for(let i=0;i<8;i++){const a=i*Math.PI/4;const arm=new THREE.Group();arm.position.set(Math.cos(a)*3.2,0,Math.sin(a)*3.2);arm.rotation.y=-a;station.add(arm);const beam=new THREE.Mesh(new THREE.BoxGeometry(3.2,.35,.55),hull);beam.position.x=1.3;arm.add(beam);const pod=new THREE.Mesh(new THREE.BoxGeometry(1.3,.8,1.15),dark);pod.position.x=2.7;arm.add(pod);const light=new THREE.Mesh(new THREE.BoxGeometry(1.05,.08,.75),blue);light.position.set(2.7,.43,0);arm.add(light)}
-const ring=new THREE.Mesh(new THREE.TorusGeometry(6.5,.09,8,100),new THREE.MeshBasicMaterial({color:0x238ac4}));ring.rotation.x=Math.PI/2.5;station.add(ring);
-function makeShip(x,z){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.ConeGeometry(.8,3.4,6),metal(0x9bb7cf));body.rotation.x=Math.PI/2;g.add(body);const wing=new THREE.Mesh(new THREE.BoxGeometry(2.8,.12,1),hull);wing.position.z=.25;g.add(wing);const cockpit=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8),blue);cockpit.position.set(0,.35,-.3);g.add(cockpit);const engine=new THREE.PointLight(0x25bfff,5,7);engine.position.z=1.7;g.add(engine);g.position.set(x,1.3,z);scene.add(g);return g}
-const ships=[makeShip(8,4)];
+scene.add(new THREE.HemisphereLight(0xe4f6ff,0x657b42,2));
+const sun=new THREE.DirectionalLight(0xffedc4,2.1);sun.position.set(-20,35,18);scene.add(sun);
+function mat(color,roughness=.85){return new THREE.MeshStandardMaterial({color,roughness})}
+const grass=mat(0x65934a),grassLight=mat(0x83a957),soil=mat(0x79502e),wood=mat(0x75442d),woodDark=mat(0x422b20),roofMat=mat(0x8e3028),cream=mat(0xe5d5ad),metal=mat(0x65747a,.55),leaf=mat(0x376d35),leaf2=mat(0x568b3d),crop=mat(0xc5a34b),tractorGreen=mat(0x3c8b3c),tire=mat(0x202522),glass=new THREE.MeshStandardMaterial({color:0x9dd8e8,roughness:.2,metalness:.1,transparent:true,opacity:.72});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(120,120),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
+const farm=new THREE.Group();scene.add(farm);
+function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m}
+function roof(parent,w,d,x,y,z,material){const m=new THREE.Mesh(new THREE.ConeGeometry(1,1,4),material);m.scale.set(w*.72,.95,d*.85);m.rotation.y=Math.PI/4;m.position.set(x,y,z);parent.add(m)}
+function makeHouse(){const g=new THREE.Group();box(g,9,5.2,7,cream,0,2.6,0);roof(g,7,6,0,6.1,0,roofMat);box(g,1.5,2.6,.18,woodDark,0,1.3,3.58);for(const x of [-2.7,2.7]){box(g,1.5,1.4,.15,glass,x,3.1,3.59);box(g,1.7,.16,.2,wood,x,3.1,3.68);box(g,.14,1.5,.2,wood,x,3.1,3.68)}box(g,1.1,2.5,.8,wood,3.2,6.2,-1.7);g.position.set(-10,0,-7);farm.add(g)}
+function makeBarn(x,z){const g=new THREE.Group();box(g,9,5.6,8,wood,0,2.8,0);roof(g,7.4,7.4,0,6.2,0,roofMat);box(g,3.3,3.5,.18,woodDark,0,1.8,4.08);box(g,.12,3.5,.2,cream,0,1.8,4.18);for(const px of [-3.6,3.6])box(g,.22,5.4,.25,cream,px,2.7,4.05);g.position.set(x,0,z);farm.add(g);return g}
+function makeSilo(x,z){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.45,7,20),metal);body.position.y=3.5;g.add(body);const cap=new THREE.Mesh(new THREE.ConeGeometry(1.65,1.6,20),roofMat);cap.position.y=7.8;g.add(cap);g.position.set(x,0,z);farm.add(g)}
+function makeTree(x,z,scale=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.38,2.4,8),wood);trunk.position.y=1.2;g.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35-i*.12,1),i===1?leaf2:leaf);crown.position.set((i-1)*.35,2.7+i*.35,0);g.add(crown)}g.scale.setScalar(scale);g.position.set(x,0,z);farm.add(g)}
+function makeField(x,z,w,d,rows=9){const g=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),soil);base.position.y=.02;g.add(base);for(let i=0;i<rows;i++){const xx=-w/2+.5+i*(w-1)/(rows-1);const row=new THREE.Mesh(new THREE.BoxGeometry(.22,.48,d-.5),crop);row.position.set(xx,.3,0);g.add(row);for(let j=0;j<16;j++){const stem=new THREE.Mesh(new THREE.BoxGeometry(.1,.35,.1),leaf2);stem.position.set(xx,.55,-d/2+.5+j*(d-1)/15);g.add(stem)}}g.position.set(x,0,z);farm.add(g)}
+makeHouse();makeBarn(10,-7);makeSilo(16,-11);makeField(-1,12,22,12,12);makeField(22,10,12,20,8);makeField(-22,3,10,18,7);
+for(const [x,z,k] of [[-20,-13,1.1],[-17,-18,.9],[20,-19,1.1],[25,-15,.9],[-26,15,1],[27,19,1.2],[0,-24,1.1]])makeTree(x,z,k);
+function makeTractor(x,z){const g=new THREE.Group();const wheelGeo=new THREE.CylinderGeometry(.72,.72,.42,18);for(const px of [-.95,.95])for(const pz of [-.95,.95]){const wheel=new THREE.Mesh(wheelGeo,tire);wheel.rotation.z=Math.PI/2;wheel.position.set(px,pz<0?.72:.52,pz);g.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.45,12),metal);hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);g.add(hub)}box(g,1.65,.65,2.4,tractorGreen,0,1.05,0);box(g,1.25,1.5,1.25,glass,0,2.05,-.35);for(const px of [-.7,.7])box(g,.12,1.65,.12,tractorGreen,px,2.05,-.35);box(g,1.55,.14,1.5,tractorGreen,0,2.85,-.35);box(g,1.35,.2,.9,tractorGreen,0,1.4,1.15);const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.8,8),metal);exhaust.position.set(.5,2,1.15);g.add(exhaust);g.position.set(x,0,z);farm.add(g);return g}
+function updateCamera(){camera.position.set(radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(0,1,0)}
+const tractors=[makeTractor(3,3)];
 function updateCamera(){camera.position.set(radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(0,0,0)}
 updateCamera();
 renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
@@ -78,39 +70,24 @@ renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domEle
 renderer.domElement.addEventListener('wheel',e=>{radius=Math.max(11,Math.min(55,radius+e.deltaY*.025));updateCamera()},{passive:true});
 renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2)pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
 renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);radius=Math.max(11,Math.min(55,radius+(pinch-d)*.045));pinch=d;updateCamera()}},{passive:true});
-const saveKey='galaxyEmpireSaveV1';
+const saveKey='farmEmpireSaveV1';
 let saved={};try{saved=JSON.parse(localStorage.getItem(saveKey)||'{}')}catch(e){}
 let credits=Number.isFinite(saved.credits)?saved.credits:500;
 let count=Number.isFinite(saved.count)?Math.max(1,Math.floor(saved.count)):1;
 let hangars=Number.isFinite(saved.hangars)?Math.max(0,Math.floor(saved.hangars)):0;
 const buy=document.querySelector('#buy'),buildHangar=document.querySelector('#buildHangar'),fleet=document.querySelector('#fleet'),creditEl=document.querySelector('#credits'),rateEl=document.querySelector('#rate'),toast=document.querySelector('#toast');
-const hangarGroup=new THREE.Group();scene.add(hangarGroup);
-function addHangar(i){
- const g=new THREE.Group();const x=9.5+(i%2)*7.2,z=-4-Math.floor(i/2)*7.2;
- const shell=metal(0x536779,.72,.72),roof=metal(0x8293a1,.58,.7),darkTrim=metal(0x1b2c3b),door=new THREE.MeshStandardMaterial({color:0x173b50,emissive:0x07516e,emissiveIntensity:.8});
- const pad=new THREE.Mesh(new THREE.BoxGeometry(7.8,.28,6.8),darkTrim);pad.position.y=.12;g.add(pad);
- const floor=new THREE.Mesh(new THREE.BoxGeometry(7.1,.12,6.1),deckMat);floor.position.y=.31;g.add(floor);
- for(const px of [-3.15,3.15]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.42,3.1,.48),shell);pillar.position.set(px,1.95,-2.55);g.add(pillar);const side=new THREE.Mesh(new THREE.BoxGeometry(.42,2.8,5.5),shell);side.position.set(px,1.8,.1);g.add(side)}
- const back=new THREE.Mesh(new THREE.BoxGeometry(6.7,3.1,.42),shell);back.position.set(0,1.9,-2.55);g.add(back);
- const roofPlate=new THREE.Mesh(new THREE.BoxGeometry(7.5,.42,6.5),roof);roofPlate.position.set(0,3.45,-.05);g.add(roofPlate);
- const roofRibMat=metal(0x34495a);for(let z0=-2.5;z0<=2.5;z0+=1.25){const rib=new THREE.Mesh(new THREE.BoxGeometry(7.2,.12,.16),roofRibMat);rib.position.set(0,3.72,z0);g.add(rib)}
- const gate=new THREE.Mesh(new THREE.BoxGeometry(5.7,2.55,.14),door);gate.position.set(0,1.7,2.62);g.add(gate);
- for(const px of [-2.85,2.85]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,2.8,.2),darkTrim);rail.position.set(px,1.7,2.7);g.add(rail)}
- const sign=new THREE.Mesh(new THREE.BoxGeometry(2.4,.28,.18),blue);sign.position.set(0,3.02,2.72);g.add(sign);
- const guide=new THREE.Mesh(new THREE.BoxGeometry(5.8,.07,.35),blue);guide.position.set(0,.42,2.9);g.add(guide);
- g.position.set(x,-.34,z);hangarGroup.add(g);
- const length=Math.hypot(x,z)-6;const connector=new THREE.Mesh(new THREE.BoxGeometry(2.2,.18,Math.max(1,length)),darkTrim);connector.position.set(x*.5,-.31,z*.5);connector.rotation.y=Math.atan2(-x,-z);deck.add(connector);
-}
+const barnGroup=new THREE.Group();scene.add(barnGroup);
+function addBarn(i){const x=10+(i%3)*10,z=-7-Math.floor(i/3)*10;const g=makeBarn(x,z);farm.remove(g);barnGroup.add(g);g.position.set(x,0,z)}
 function saveGame(){try{localStorage.setItem(saveKey,JSON.stringify({credits,count,hangars}))}catch(e){}}
-function updateHUD(){creditEl.textContent=Math.floor(credits).toLocaleString('de-DE');fleet.textContent=count+' / '+(3+hangars*5);rateEl.textContent=count*5;buy.textContent='＋ RAUMSCHIFF · 100 CR';buildHangar.textContent='＋ HANGAR · 500 CR';buy.disabled=count>=3+hangars*5;buy.style.opacity=buy.disabled?'.5':'1'}
+function updateHUD(){creditEl.textContent=Math.floor(credits).toLocaleString('de-DE');fleet.textContent=count+' / '+(3+hangars*5);rateEl.textContent=count*5;buy.textContent='＋ TRAKTOR · 100 M';buildHangar.textContent='＋ SCHEUNE · 500 M';buy.disabled=count>=3+hangars*5;buy.style.opacity=buy.disabled?'.5':'1'}
 function message(t){toast.textContent=t;toast.style.opacity=1;setTimeout(()=>toast.style.opacity=0,1700)}
-for(let i=1;i<count;i++){const a=(i+1)*2.4;ships.push(makeShip(Math.cos(a)*9,Math.sin(a)*9))}
-for(let i=0;i<hangars;i++)addHangar(i);
-buy.addEventListener('click',()=>{if(count>=3+hangars*5){message('Kein freier Hangarplatz! Baue einen Hangar.');return}if(credits<100){message('Nicht genug Credits!');return}credits-=100;count++;const a=count*2.4;ships.push(makeShip(Math.cos(a)*9,Math.sin(a)*9));saveGame();updateHUD();message('Neues Raumschiff der Flotte hinzugefügt!')});
-buildHangar.addEventListener('click',()=>{if(credits<500){message('Du brauchst 500 Credits für einen Hangar.');return}credits-=500;hangars++;addHangar(hangars-1);saveGame();updateHUD();message('Hangar gebaut! +5 Schiffsplätze.');});
+for(let i=1;i<count;i++){const a=(i+1)*2.4;tractors.push(makeTractor(Math.cos(a)*7,Math.sin(a)*7))}
+for(let i=0;i<hangars;i++)addBarn(i);
+buy.addEventListener('click',()=>{if(count>=3+hangars*5){message('Kein Platz mehr! Baue eine Scheune.');return}if(credits<100){message('Nicht genug Credits!');return}credits-=100;count++;const a=count*2.4;ships.push(makeShip(Math.cos(a)*9,Math.sin(a)*9));saveGame();updateHUD();message('Neuer Traktor für deinen Hof!')});
+buildHangar.addEventListener('click',()=>{if(credits<500){message('Du brauchst 500 Münzen für eine Scheune.');return}credits-=500;hangars++;addBarn(hangars-1);saveGame();updateHUD();message('Scheune gebaut! +5 Traktorplätze.');});
 updateHUD();
 setInterval(()=>{credits+=count*5;saveGame();updateHUD()},1000);
-function animate(t){requestAnimationFrame(animate);station.rotation.y+=.0007;ships.forEach((s,i)=>{s.rotation.y+=.002;s.position.y=1.3+Math.sin(t*.001+i)*.12});renderer.render(scene,camera)}
+function animate(t){requestAnimationFrame(animate);tractors.forEach((s,i)=>{s.rotation.y=Math.sin(t*.0003+i)*.025});renderer.render(scene,camera)}
 animate(0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
