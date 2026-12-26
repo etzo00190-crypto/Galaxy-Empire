@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050817">
+<title>GALAXY EMPIRE</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050817;color:#eaf4ff;font-family:Arial,sans-serif;touch-action:none}
+#scene{position:fixed;inset:0}canvas{display:block}
+.hud{position:fixed;inset:0;pointer-events:none;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.brand{font-size:clamp(19px,4vw,30px);font-weight:900;letter-spacing:3px;text-shadow:0 0 18px #25bfff}
+.brand small{display:block;font-size:10px;letter-spacing:4px;color:#8ab7d7;margin-top:5px}
+.panel{background:#07162bd9;border:1px solid #2478a9;border-radius:12px;padding:10px 14px;box-shadow:0 0 22px #0877a533;font-size:12px}
+.panel b{color:#58d9ff;font-size:16px}
+.bottom{display:flex;justify-content:center;align-items:end;gap:10px;flex-wrap:wrap}
+button{pointer-events:auto;border:1px solid #39caff;background:linear-gradient(135deg,#0b4770,#10223f);color:#eafaff;padding:13px 20px;border-radius:10px;font-weight:bold;letter-spacing:1px;font-size:13px;box-shadow:0 0 18px #00aaff44}
+button:active{transform:scale(.97);background:#12618a}
+.hint{text-align:center;color:#a8c6df;font-size:11px;margin-top:8px;text-shadow:0 1px 5px #000}
+#toast{position:fixed;left:50%;top:24%;transform:translateX(-50%);background:#08233a;border:1px solid #38cfff;padding:12px 18px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div class="hud">
+ <div class="top">
+  <div class="brand">GALAXY EMPIRE<small>BUILD • EXPAND • CONQUER</small></div>
+  <div class="panel">FLOTTE<br><b id="fleet">1</b> SCHIFF</div>
+ </div>
+ <div>
+  <div class="bottom"><button id="buy">＋ RAUMSCHIFF KAUFEN · 100 CR</button></div>
+  <div class="hint">Ziehen: Kamera drehen · Zwei Finger: zoomen</div>
+ </div>
+</div>
+<div id="toast"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.querySelector('#scene');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x030713);scene.fog=new THREE.FogExp2(0x030713,.012);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,1000);
+let radius=25,theta=.65,phi=1.15,drag=false,lastX=0,lastY=0,pinch=0;
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0x8dbbff,1.15));
+const key=new THREE.DirectionalLight(0x8bdcff,2.4);key.position.set(12,18,10);scene.add(key);
+const glow=new THREE.PointLight(0x168cff,70,55);glow.position.set(0,3,0);scene.add(glow);
+const starGeo=new THREE.BufferGeometry(),starPos=[];
+for(let i=0;i<1800;i++){const r=100*Math.random(),a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1);starPos.push(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a))}
+starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));
+scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xb8dcff,size:.23,sizeAttenuation:true})));
+const station=new THREE.Group();scene.add(station);
+function metal( color, roughness=.55, metalness=.75){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
+const hull=metal(0x526b83),dark=metal(0x172b40),gold=metal(0xc08c42),blue=new THREE.MeshStandardMaterial({color:0x28cfff,emissive:0x087ca8,emissiveIntensity:2});
+function cylinder(parent,rt,rb,h,mat,x,y,z,segments=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),mat);m.position.set(x,y,z);parent.add(m);return m}
+cylinder(station,3.8,4.6,1.5,hull,0,0,0,12);
+cylinder(station,2.1,2.6,1.1,dark,0,1.15,0,12);
+cylinder(station,1.05,1.5,1.5,gold,0,2.2,0,10);
+cylinder(station,.35,.55,1.8,blue,0,3.7,0,10);
+for(let i=0;i<8;i++){const a=i*Math.PI/4;const arm=new THREE.Group();arm.position.set(Math.cos(a)*3.2,0,Math.sin(a)*3.2);arm.rotation.y=-a;station.add(arm);const beam=new THREE.Mesh(new THREE.BoxGeometry(3.2,.35,.55),hull);beam.position.x=1.3;arm.add(beam);const pod=new THREE.Mesh(new THREE.BoxGeometry(1.3,.8,1.15),dark);pod.position.x=2.7;arm.add(pod);const light=new THREE.Mesh(new THREE.BoxGeometry(1.05,.08,.75),blue);light.position.set(2.7,.43,0);arm.add(light)}
+const ring=new THREE.Mesh(new THREE.TorusGeometry(6.5,.09,8,100),new THREE.MeshBasicMaterial({color:0x238ac4}));ring.rotation.x=Math.PI/2.5;station.add(ring);
+function makeShip(x,z){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.ConeGeometry(.8,3.4,6),metal(0x9bb7cf));body.rotation.x=Math.PI/2;g.add(body);const wing=new THREE.Mesh(new THREE.BoxGeometry(2.8,.12,1),hull);wing.position.z=.25;g.add(wing);const cockpit=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8),blue);cockpit.position.set(0,.35,-.3);g.add(cockpit);const engine=new THREE.PointLight(0x25bfff,5,7);engine.position.z=1.7;g.add(engine);g.position.set(x,1.3,z);scene.add(g);return g}
+const ships=[makeShip(8,4)];
+function updateCamera(){camera.position.set(radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(0,0,0)}
+updateCamera();
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;theta-=(e.clientX-lastX)*.006;phi=Math.max(.18,Math.min(2.85,phi+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY;updateCamera()});
+renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
+renderer.domElement.addEventListener('wheel',e=>{radius=Math.max(11,Math.min(55,radius+e.deltaY*.025));updateCamera()},{passive:true});
+renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2)pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
+renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);radius=Math.max(11,Math.min(55,radius+(pinch-d)*.045));pinch=d;updateCamera()}},{passive:true});
+let credits=500,count=1;
+const buy=document.querySelector('#buy'),fleet=document.querySelector('#fleet'),toast=document.querySelector('#toast');
+function message(t){toast.textContent=t;toast.style.opacity=1;setTimeout(()=>toast.style.opacity=0,1700)}
+buy.addEventListener('click',()=>{if(credits<100){message('Nicht genug Credits!');return}credits-=100;count++;const a=count*2.4;ships.push(makeShip(Math.cos(a)*9,Math.sin(a)*9));fleet.textContent=count;buy.textContent='＋ WEITERES RAUMSCHIFF · 100 CR';message('Neues Raumschiff der Flotte hinzugefügt!')});
+function animate(t){requestAnimationFrame(animate);station.rotation.y+=.0007;ships.forEach((s,i)=>{s.rotation.y+=.002;s.position.y=1.3+Math.sin(t*.001+i)*.12});renderer.render(scene,camera)}
+animate(0);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
